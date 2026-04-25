@@ -1,0 +1,273 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Master Data Management | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Master Data Management</h3>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn btn-dark btn-sm dropdown-toggle" type="button" id="makeButton" data-bs-toggle="dropdown">
+                <i class="bi bi-magic me-2"></i> MAKE
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px;">
+                <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#addConsumerModal"><i class="bi bi-person-plus me-2 text-primary"></i> Make Consumer</a></li>
+                <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#addDmaModal"><i class="bi bi-geo-alt me-2 text-info"></i> Make DMA</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'gas_prices' %}"><i class="bi bi-tag me-2 text-success"></i> Make Price Update</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'dma_list' %}"><i class="bi bi-geo-alt me-2 text-warning"></i> View DMAs</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-muted small" href="#"><i class="bi bi-gear me-2"></i> Configure Quick Actions</a></li>
+            </ul>
+        </div>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addConsumerModal">
+            <i class="bi bi-plus-lg me-2"></i> Create New Consumer
+        </button>
+    </div>
+</div>
+
+<div class="table-card p-4">
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-pills mb-4" id="masterDataTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="consumers-tab" data-bs-toggle="pill" data-bs-target="#consumers" type="button" role="tab">
+                <i class="bi bi-people me-2"></i> Consumers
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="dmas-tab" data-bs-toggle="pill" data-bs-target="#dmas" type="button" role="tab">
+                <i class="bi bi-geo-alt me-2"></i> DMAs
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="departments-tab" data-bs-toggle="pill" data-bs-target="#departments" type="button" role="tab">
+                <i class="bi bi-diagram-3 me-2"></i> Departments
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="categories-tab" data-bs-toggle="pill" data-bs-target="#categories" type="button" role="tab">
+                <i class="bi bi-tags me-2"></i> Categories
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="masterDataTabsContent">
+        <!-- Consumers Section -->
+        <div class="tab-pane fade show active" id="consumers" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Consumer No.</th>
+                            <th>Name</th>
+                            <th>Segment</th>
+                            <th>DMA</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for con in consumers %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ con.consumer_number }}</td>
+                            <td>{{ con.name }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ con.get_segment_display }}</span></td>
+                            <td>{{ con.dma.name }}</td>
+                            <td>
+                                <span class="status-badge {% if con.status == 'ACTIVE' %}status-approved{% else %}status-pending{% endif %}">
+                                    {{ con.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Departments Section -->
+        <div class="tab-pane fade" id="departments" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Department Name</th>
+                            <th>Manager</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dept in departments %}
+                        <tr>
+                            <td class="fw-bold">{{ dept.code }}</td>
+                            <td>{{ dept.name }}</td>
+                            <td>{{ dept.manager|default:"Not Assigned" }}</td>
+                            <td>
+                                <span class="badge {% if dept.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                                    {% if dept.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="tab-pane fade" id="categories" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category Name</th>
+                            <th>Type</th>
+                            <th>Budget Limit</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr>
+                            <td class="fw-bold">{{ cat.name }}</td>
+                            <td><span class="badge bg-info-subtle text-info border-info">{{ cat.get_category_type_display }}</span></td>
+                            <td>₹{{ cat.budget_limit|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge {% if cat.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                                    {% if cat.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DMAs Section -->
+        <div class="tab-pane fade" id="dmas" role="tabpanel">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>DMA Code</th>
+                            <th>DMA Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dma in dmas %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ dma.code }}</td>
+                            <td>{{ dma.name }}</td>
+                            <td>{{ dma.description|truncatechars:50 }}</td>
+                            <td>
+                                <span class="badge {% if dma.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                                    {% if dma.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Add Consumer Modal -->
+<div class="modal fade" id="addConsumerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Create New Consumer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_consumer">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Full Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter consumer name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Segment</label>
+                        <select name="segment" class="form-select" required>
+                            <option value="DOMESTIC">Domestic</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="INDUSTRIAL">Industrial</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">DMA (District Metered Area)</label>
+                        <select name="dma" class="form-select" required>
+                            <option value="">-- Select DMA --</option>
+                            {% for dma in dmas %}
+                            <option value="{{ dma.id }}">{{ dma.name }} ({{ dma.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Create Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add DMA Modal -->
+<div class="modal fade" id="addDmaModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Create New DMA</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_dma">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">DMA Code</label>
+                        <input type="text" name="code" class="form-control" placeholder="e.g. DMA-01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">DMA Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="Enter name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Enter description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Save DMA</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

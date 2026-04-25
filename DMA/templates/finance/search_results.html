@@ -1,0 +1,119 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Search Results | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-0">Search Results for "{{ query }}"</h3>
+    <p class="text-muted small">Found records across consumers, transactions, and applications.</p>
+</div>
+
+<!-- Consumers -->
+<div class="table-card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-people me-2"></i> Consumers</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Consumer No.</th>
+                    <th>Name</th>
+                    <th>Segment</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for con in consumers %}
+                <tr>
+                    <td class="fw-bold">{{ con.consumer_number }}</td>
+                    <td>{{ con.name }}</td>
+                    <td>{{ con.get_segment_display }}</td>
+                    <td>
+                        <span class="badge {% if con.status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ con.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-light border">View Profile</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No consumers found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Transactions -->
+<div class="table-card p-4 mb-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-receipt me-2"></i> Transactions</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in transactions %}
+                <tr>
+                    <td>{{ txn.date|date:"d M Y" }}</td>
+                    <td>{{ txn.description }}</td>
+                    <td>
+                        <span class="badge {% if txn.transaction_type == 'INCOME' %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %}">
+                            {{ txn.get_transaction_type_display }}
+                        </span>
+                    </td>
+                    <td class="text-end fw-bold">₹{{ txn.amount }}</td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-light border">Invoice</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-3">No transactions found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DMA Applications -->
+<div class="table-card p-4">
+    <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text me-2"></i> DMA Applications</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Applicant</th>
+                    <th>DMA</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in apps %}
+                <tr>
+                    <td class="fw-bold">{{ app.customer_name }}</td>
+                    <td>{{ app.dma.name }}</td>
+                    <td>
+                        <span class="status-badge status-{{ app.status|lower }}">
+                            {{ app.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-light border">Review</button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No applications found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

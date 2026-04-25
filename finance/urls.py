@@ -1,0 +1,31 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.dashboard, name='dashboard'),
+    path('transactions/', views.transaction_list, name='transaction_list'),
+    path('reports/', views.reports, name='reports'),
+    path('master-data/', views.master_data, name='master_data'),
+    path('billing/', views.billing_view, name='billing_view'),
+    path('signup/', views.digital_signup, name='digital_signup'),
+    path('sales/', views.sales_monitoring, name='sales_monitoring'),
+    path('high-consumption/', views.high_consumption, name='high_consumption'),
+    path('accounts-ops/', views.accounts_ops, name='accounts_ops'),
+    path('users/', views.system_users, name='system_users'),
+    path('notifications/', views.notification_list, name='notification_list'),
+    path('payments/', views.payment_collection, name='payment_collection'),
+    path('dma/', views.dma_list, name='dma_list'),
+    path('complaints/', views.complaint_list, name='complaint_list'),
+    path('customer/', views.customer_list, name='customer_list'),
+    path('customer/emails/', views.customer_emails, name='customer_emails'),
+    path('customer/documents/', views.customer_documents, name='customer_documents'),
+    path('customer/jmr/', views.jmr_list, name='jmr_list'),
+    path('customer/cng/', views.cng_customers, name='cng_customers'),
+    path('customer/industrial/', views.industrial_customers, name='industrial_customers'),
+    path('customer/commercial/', views.commercial_customers, name='commercial_customers'),
+    path('customer/meters/', views.meter_list, name='meter_list'),
+    path('gas-prices/', views.gas_prices, name='gas_prices'),
+    path('api/monthly-data/', views.api_monthly_data, name='api_monthly_data'),
+    path('search/', views.global_search, name='global_search'),
+    path('export/', views.export_report, name='export_report'),
+]

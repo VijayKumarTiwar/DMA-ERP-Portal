@@ -1,0 +1,132 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Transactions | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Financial Transactions</h3>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+            <i class="bi bi-filter me-2"></i> Filter
+        </button>
+        <button class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-2"></i> Add Transaction</button>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<div class="collapse mb-4" id="filterCollapse">
+    <div class="table-card p-4">
+        <form method="GET" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Type</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="">All</option>
+                    <option value="INCOME" {% if selected_type == 'INCOME' %}selected{% endif %}>Income</option>
+                    <option value="EXPENSE" {% if selected_type == 'EXPENSE' %}selected{% endif %}>Expense</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Department</label>
+                <select name="department" class="form-select form-select-sm">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if selected_dept == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Status</option>
+                    <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="APPROVED" {% if selected_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                    <option value="RECONCILED" {% if selected_status == 'RECONCILED' %}selected{% endif %}>Reconciled</option>
+                    <option value="REJECTED" {% if selected_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-bold">Month</label>
+                <select name="month" class="form-select form-select-sm">
+                    <option value="">All Months</option>
+                    {% for m_id, m_name in months %}
+                    <option value="{{ m_id }}" {% if selected_month == m_id %}selected{% endif %}>{{ m_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-12 d-flex justify-content-end gap-2 mt-2">
+                <a href="{% url 'transaction_list' %}" class="btn btn-light btn-sm px-4">Reset</a>
+                <button type="submit" class="btn btn-primary btn-sm px-4">Apply Filters</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Date</th>
+                    <th>Reference</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-center">Status</th>
+                    <th class="pe-4"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trans in transactions %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-bold">{{ trans.date|date:"d M Y" }}</div>
+                        <small class="text-muted">{{ trans.date|time }}</small>
+                    </td>
+                    <td><code class="text-primary">{{ trans.reference_number|default:"--" }}</code></td>
+                    <td>
+                        <div class="fw-bold">{{ trans.description }}</div>
+                        <small class="text-muted">{{ trans.department.name|default:"General" }}</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ trans.category.name }}</span></td>
+                    <td>
+                        {% if trans.transaction_type == 'INCOME' %}
+                        <span class="text-success"><i class="bi bi-arrow-down-left me-1"></i> Income</span>
+                        {% else %}
+                        <span class="text-danger"><i class="bi bi-arrow-up-right me-1"></i> Expense</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold {% if trans.transaction_type == 'INCOME' %}text-success{% else %}text-danger{% endif %}">
+                        ₹{{ trans.amount|floatformat:2 }}
+                    </td>
+                    <td class="text-center">
+                        <span class="status-badge status-{{ trans.status|lower }}">
+                            {{ trans.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="pe-4 text-end">
+                        <button class="btn btn-sm btn-light"><i class="bi bi-three-dots-vertical"></i></button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox h1 d-block mb-3"></i>
+                        No transactions found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

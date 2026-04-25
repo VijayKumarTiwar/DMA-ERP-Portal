@@ -1,0 +1,91 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}System Users | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">System User Management</h3>
+</div>
+
+<div class="row g-4">
+    <!-- Add User Form -->
+    <div class="col-lg-4">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4"><i class="bi bi-person-plus me-2"></i> Register New User</h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="e.g. vijay_admin" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="e.g. user@example.com" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">System Role</label>
+                    <select name="role" class="form-select" required>
+                        <option value="USER">Standard User</option>
+                        <option value="STAFF">Staff Operator</option>
+                        <option value="ADMIN">System Administrator</option>
+                    </select>
+                </div>
+                <div class="alert alert-info small">
+                    <i class="bi bi-info-circle me-2"></i> Default password will be <strong>password123</strong>.
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Register User</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- User List -->
+    <div class="col-lg-8">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">Active System Users</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                                        {{ u.username|first|upper }}
+                                    </div>
+                                    <div class="fw-bold">{{ u.username }}</div>
+                                </div>
+                            </td>
+                            <td>{{ u.email }}</td>
+                            <td>
+                                {% if u.is_superuser %}
+                                <span class="badge bg-danger">Administrator</span>
+                                {% elif u.is_staff %}
+                                <span class="badge bg-warning text-dark">Staff</span>
+                                {% else %}
+                                <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if u.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                                    {% if u.is_active %}Active{% else %}Inactive{% endif %}
+                                </span>
+                            </td>
+                            <td class="small text-muted">{{ u.date_joined|date:"d M Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

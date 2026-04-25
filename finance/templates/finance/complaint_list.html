@@ -1,0 +1,119 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Grievance System | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Customer Grievance System</h3>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+            <i class="bi bi-filter me-2"></i> Filter
+        </button>
+        <button class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-2"></i> File New Complaint</button>
+    </div>
+</div>
+
+<!-- Filter Form -->
+<div class="collapse mb-4" id="filterCollapse">
+    <div class="table-card p-4">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label small fw-bold">Department</label>
+                <select name="department" class="form-select form-select-sm">
+                    <option value="">All Departments</option>
+                    <option value="TECHNICAL" {% if selected_dept == 'TECHNICAL' %}selected{% endif %}>Technical</option>
+                    <option value="BILLING" {% if selected_dept == 'BILLING' %}selected{% endif %}>Billing</option>
+                    <option value="CUSTOMER_SERVICE" {% if selected_dept == 'CUSTOMER_SERVICE' %}selected{% endif %}>Customer Service</option>
+                    <option value="SAFETY" {% if selected_dept == 'SAFETY' %}selected{% endif %}>Safety</option>
+                    <option value="METER" {% if selected_dept == 'METER' %}selected{% endif %}>Meter Operations</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-bold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Status</option>
+                    <option value="PENDING" {% if selected_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                    <option value="IN_PROGRESS" {% if selected_status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+                    <option value="COMPLETE" {% if selected_status == 'COMPLETE' %}selected{% endif %}>Complete</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Apply</button>
+                <a href="{% url 'complaint_list' %}" class="btn btn-light btn-sm w-100">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Stats Summary -->
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white">
+            <small class="text-muted">Total Complaints</small>
+            <h3 class="fw-bold mb-0">{{ complaints.count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white">
+            <small class="text-muted">Pending Resolution</small>
+            <h3 class="fw-bold mb-0 text-danger">{{ pending_count }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white">
+            <small class="text-muted">Completed</small>
+            <h3 class="fw-bold mb-0 text-success">{{ completed_count }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="table-card p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Ticket ID</th>
+                    <th>Consumer</th>
+                    <th>Department</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Filed Date</th>
+                    <th class="pe-4 text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in complaints %}
+                <tr>
+                    <td class="ps-4 fw-bold text-primary">{{ comp.complaint_number }}</td>
+                    <td>
+                        <div class="fw-bold">{{ comp.consumer.name|default:"Unknown" }}</div>
+                        <small class="text-muted">{{ comp.consumer.consumer_number|default:"No ID" }}</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ comp.get_department_display }}</span></td>
+                    <td class="text-truncate" style="max-width: 250px;">{{ comp.description }}</td>
+                    <td>
+                        <span class="status-badge {% if comp.status == 'COMPLETE' %}status-approved{% elif comp.status == 'PENDING' %}status-rejected{% else %}status-pending{% endif %}">
+                            {{ comp.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ comp.filed_date|date:"d M Y" }}</td>
+                    <td class="pe-4 text-end">
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-secondary">Update</button>
+                            <button class="btn btn-sm btn-outline-primary">View</button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-chat-left-text h1 d-block mb-3"></i>
+                        No complaints found in the system.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

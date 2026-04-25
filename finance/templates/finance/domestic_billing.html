@@ -1,0 +1,113 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Domestic Billing | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Domestic Billing Management</h3>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary btn-sm"><i class="bi bi-play-fill me-2"></i> Start New Billing Cycle</button>
+    </div>
+</div>
+
+<!-- Active Cycle Stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white border-start border-4 border-primary">
+            <small class="text-muted">Active Consumers</small>
+            <h3 class="fw-bold mb-0">{{ active_consumers }}</h3>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <small class="text-muted">Current Cycle Progress: <strong>{{ latest_cycle.name }}</strong></small>
+                <span class="fw-bold">{{ billing_progress|floatformat:1 }}%</span>
+            </div>
+            <div class="progress" style="height: 10px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: {{ billing_progress }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between mt-2 small text-muted">
+                <span>{{ latest_cycle.completed }} MRO Completed</span>
+                <span>{{ latest_cycle.total_mro }} Total Readings</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card p-4 bg-white border-start border-4 border-warning">
+            <small class="text-muted">Pending Readings</small>
+            <h3 class="fw-bold mb-0 text-warning">{{ latest_cycle.pending }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Billing History -->
+    <div class="col-lg-8">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">Billing Cycle History</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Cycle Name</th>
+                            <th>Period</th>
+                            <th>Total MRO</th>
+                            <th>Completed</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cycle in cycles %}
+                        <tr>
+                            <td class="fw-bold">{{ cycle.name }}</td>
+                            <td><small>{{ cycle.start_date|date:"M Y" }} - {{ cycle.end_date|date:"M Y" }}</small></td>
+                            <td>{{ cycle.total_mro }}</td>
+                            <td>{{ cycle.completed }}</td>
+                            <td>
+                                {% if cycle.completed == cycle.total_mro %}
+                                <span class="badge bg-success">Closed</span>
+                                {% else %}
+                                <span class="badge bg-primary">In Progress</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-secondary">Details</button>
+                                    <button class="btn btn-sm btn-outline-primary">Invoice</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Tools -->
+    <div class="col-lg-4">
+        <div class="table-card p-4 mb-4">
+            <h5 class="fw-bold mb-3">Billing Tools</h5>
+            <div class="list-group list-group-flush">
+                <a href="#" class="list-group-item list-group-item-action px-0 py-2 border-0 small">
+                    <i class="bi bi-file-earmark-arrow-up me-2"></i> Bulk Import Meter Readings
+                </a>
+                <a href="#" class="list-group-item list-group-item-action px-0 py-2 border-0 small">
+                    <i class="bi bi-envelope me-2"></i> Send Digital Invoices (SMS/Email)
+                </a>
+                <a href="#" class="list-group-item list-group-item-action px-0 py-2 border-0 small text-danger">
+                    <i class="bi bi-exclamation-octagon me-2"></i> Disconnection Notice Generator
+                </a>
+            </div>
+        </div>
+        
+        <div class="table-card p-4 bg-light border-0">
+            <h6 class="fw-bold mb-2">Revenue Projection</h6>
+            <p class="text-muted small">Estimated revenue for current cycle based on readings:</p>
+            <h4 class="fw-bold text-success">₹14,52,800</h4>
+        </div>
+    </div>
+</div>
+{% endblock %}

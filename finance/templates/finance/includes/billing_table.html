@@ -1,0 +1,30 @@
+<div class="table-responsive mt-3">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Cycle Name</th>
+                <th>Period</th>
+                <th>Status</th>
+                <th class="text-end">Billing Target</th>
+                <th class="text-end">Achieved</th>
+                <th class="text-end">Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cycle in cycles %}
+            <tr>
+                <td class="fw-bold">{{ segment }} - {{ cycle.name }}</td>
+                <td><small>{{ cycle.start_date|date:"M Y" }}</small></td>
+                <td>
+                    <span class="badge {% if cycle.completed == cycle.total_mro %}bg-success{% else %}bg-primary{% endif %}">
+                        {% if cycle.completed == cycle.total_mro %}Closed{% else %}In Progress{% endif %}
+                    </span>
+                </td>
+                <td class="text-end">{{ cycle.total_mro }}</td>
+                <td class="text-end">{{ cycle.completed }}</td>
+                <td class="text-end fw-bold">₹{% widthratio cycle.completed 1 150 %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

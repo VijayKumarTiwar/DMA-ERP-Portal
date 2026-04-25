@@ -1,0 +1,103 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Meter Management | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Meter Management</h3>
+        <p class="text-muted small mb-0">Track gas meter assets and installations</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMeterModal">
+            <i class="bi bi-plus-lg me-2"></i> Register New Meter
+        </button>
+    </div>
+</div>
+
+<div class="table-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Meter No.</th>
+                    <th>Customer</th>
+                    <th>Type</th>
+                    <th>Install Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for meter in meters %}
+                <tr>
+                    <td class="fw-bold">{{ meter.meter_number }}</td>
+                    <td>{{ meter.consumer.name|default:"Unassigned" }}</td>
+                    <td>{{ meter.meter_type }}</td>
+                    <td>{{ meter.installation_date|date:"d M Y" }}</td>
+                    <td>
+                        <span class="badge {% if meter.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} rounded-pill">
+                            {% if meter.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-light"><i class="bi bi-pencil"></i></button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No meters found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Meter Modal -->
+<div class="modal fade" id="addMeterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Register New Meter</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Meter Number</label>
+                        <input type="text" name="meter_number" class="form-control" placeholder="e.g. MTR-7890" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Customer (Optional)</label>
+                        <select name="consumer" class="form-select">
+                            <option value="">-- Unassigned --</option>
+                            {% for con in consumers %}
+                            <option value="{{ con.id }}">{{ con.name }} ({{ con.consumer_number }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Meter Type</label>
+                        <select name="meter_type" class="form-select" required>
+                            <option value="G4">G4 (Domestic)</option>
+                            <option value="G10">G10 (Commercial)</option>
+                            <option value="G25">G25 (Industrial)</option>
+                            <option value="Rotary">Rotary</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Installation Date</label>
+                        <input type="date" name="install_date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Register Meter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

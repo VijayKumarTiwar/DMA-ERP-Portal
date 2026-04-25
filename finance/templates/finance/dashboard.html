@@ -1,0 +1,261 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Dashboard | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Operational Dashboard</h3>
+    <div class="d-flex gap-2">
+        <form method="GET" class="d-flex align-items-center">
+            <select name="year" class="form-select form-select-sm" onchange="this.form.submit()">
+                {% for year in year_list %}
+                <option value="{{ year }}" {% if selected_year == year %}selected{% endif %}>FY {{ year }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <a href="{% url 'export_report' %}?type=dashboard" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-2"></i> Export Excel
+        </a>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="bi bi-download me-2"></i> Export PDF
+        </button>
+    </div>
+</div>
+
+<!-- Main Stats Grid -->
+<div class="row g-4 mb-4">
+    <!-- DMA Data Section -->
+    <div class="col-12">
+        <div class="table-card p-4">
+            <h5 class="fw-bold text-primary mb-3"><i class="bi bi-geo-alt me-2"></i> DMA Connection Metrics</h5>
+            <div class="row g-3">
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">Total Apps</small>
+                        <span class="h4 fw-bold">{{ stats.dma_data.total_application }}</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">BP Pending</small>
+                        <span class="h4 fw-bold text-warning">{{ stats.dma_data.bp_pending }}</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">BP Created</small>
+                        <span class="h4 fw-bold text-success">{{ stats.dma_data.bp_created }}</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">Rejected</small>
+                        <span class="h4 fw-bold text-danger">{{ stats.dma_data.rejected }}</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">Doc Pending</small>
+                        <span class="h4 fw-bold">{{ stats.dma_data.pending_document }}</span>
+                    </div>
+                </div>
+                <div class="col-md-2 col-sm-4">
+                    <div class="p-3 bg-light rounded text-center">
+                        <small class="text-muted d-block">Not Interested</small>
+                        <span class="h4 fw-bold">{{ stats.dma_data.verified_not_interested }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Today's Sales -->
+    <div class="col-md-4">
+        <div class="table-card p-4 h-100">
+            <h5 class="fw-bold mb-4">Sales Data (Today)</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>CNG Gas Sale</span>
+                    <span class="fw-bold">₹{{ stats.sales_data.cng.today_amt|floatformat:2 }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Industrial Sale</span>
+                    <span class="fw-bold">₹{{ stats.sales_data.industrial.today_amt|floatformat:2 }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Commercial Sale</span>
+                    <span class="fw-bold">₹{{ stats.sales_data.commercial.today_amt|floatformat:2 }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>Domestic Sale</span>
+                    <span class="fw-bold">₹{{ stats.sales_data.domestic.today_amt|floatformat:2 }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Monthly Trend Chart -->
+    <div class="col-md-8">
+        <div class="table-card p-4 h-100">
+            <h5 class="fw-bold mb-4">Financial Performance</h5>
+            <div class="chart-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Consumer Segments -->
+    <div class="col-md-12">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">Consumer Segment Status</h5>
+            <div class="row g-4">
+                <!-- Domestic -->
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Domestic Data</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Registered</span><span class="fw-bold">{{ stats.domestic_data.total_registered }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">Active</span><span class="fw-bold text-success">{{ stats.domestic_data.active }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Disconnections</span><span class="fw-bold">{{ stats.domestic_data.perm_disconnection }}</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Commercial -->
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <h6 class="fw-bold text-success border-bottom pb-2 mb-3">Commercial Data</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Registered</span><span class="fw-bold">{{ stats.commercial_data.total_registered }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">Active</span><span class="fw-bold text-success">{{ stats.commercial_data.active }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>GSA Declined</span><span class="fw-bold text-danger">{{ stats.commercial_data.gsa_declined }}</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Industrial -->
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <h6 class="fw-bold text-warning border-bottom pb-2 mb-3">Industrial Data</h6>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Registered</span><span class="fw-bold">{{ stats.industrial_data.total_registered }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-success">Active</span><span class="fw-bold text-success">{{ stats.industrial_data.active }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Disconnections</span><span class="fw-bold">{{ stats.industrial_data.perm_disconnection }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI & ML Section -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="table-card p-4 border-start border-4 border-primary">
+            <h5 class="fw-bold mb-3"><i class="bi bi-robot me-2"></i> AI Expense Forecast</h5>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>Predicted Amount</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in forecast_data %}
+                        <tr>
+                            <td>{{ item.month }}</td>
+                            <td class="fw-bold">₹{{ item.amount }}</td>
+                            <td>
+                                <div class="progress" style="height: 5px;">
+                                    <!-- <div class="progress-bar bg-success" style="width: {{ item.confidence }}%"></div> -->
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center">Insufficient data for AI prediction</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="table-card p-4 border-start border-4 border-danger">
+            <h5 class="fw-bold mb-3"><i class="bi bi-exclamation-triangle me-2"></i> Anomaly Detection</h5>
+            <div class="list-group list-group-flush">
+                {% for item in anomalies %}
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold text-danger">₹{{ item.amount }}</span>
+                        <span class="badge bg-danger">{{ item.severity }}</span>
+                    </div>
+                    <small class="text-muted">{{ item.description }} ({{ item.category }})</small>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-4">No unusual patterns detected</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    // const monthlyData = {{ monthly_data|safe }};
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: monthlyData.map(d => d.month),
+            datasets: [
+                {
+                    label: 'Income',
+                    data: monthlyData.map(d => d.income),
+                    backgroundColor: 'rgba(39, 174, 96, 0.7)',
+                    borderColor: 'rgba(39, 174, 96, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                },
+                {
+                    label: 'Expense',
+                    data: monthlyData.map(d => d.expense),
+                    backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                    borderColor: 'rgba(231, 76, 60, 1)',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { beginAtZero: true, grid: { drawBorder: false, color: '#f0f0f0' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}

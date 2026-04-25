@@ -1,0 +1,112 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Sales Monitoring | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Gas Sales Monitoring (PNG & CNG)</h3>
+    <div class="d-flex gap-2 text-end">
+        <div>
+            <small class="text-muted d-block">System Status</small>
+            <span class="badge bg-success-subtle text-success border-success border">Live & Online</span>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Total Sales Summary -->
+    <div class="col-md-8">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">PNG Consumption by Segment (Daily)</h5>
+            <div style="height: 300px;">
+                <canvas id="pngSalesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card p-4 h-100">
+            <h5 class="fw-bold mb-4">CNG Station Analytics</h5>
+            <div class="stat-card p-3 bg-light rounded mb-3">
+                <small class="text-muted">Today's Total Station Sales</small>
+                <h3 class="fw-bold mb-0 text-primary">{{ total_cng_sales }} Kg</h3>
+            </div>
+            <div class="stat-card p-3 bg-light rounded">
+                <small class="text-muted">Peak Consumption Hour</small>
+                <h5 class="fw-bold mb-0 text-dark">{{ peak_hour }}</h5>
+            </div>
+            <div class="mt-4">
+                <h6 class="fw-bold small mb-2">Station Performance</h6>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" style="width: 75%"></div>
+                </div>
+                <small class="text-muted">75% of stations meeting daily targets</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Station Status -->
+    <div class="col-lg-6">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">CNG Station Live Status</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Station Name</th>
+                            <th class="text-end">Daily Sales</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for station in cng_stations %}
+                        <tr>
+                            <td class="fw-bold">{{ station.name }}</td>
+                            <td class="text-end fw-bold">{{ station.sales }} Kg</td>
+                            <td class="text-center">
+                                <span class="badge {% if station.status == 'Online' %}bg-success{% else %}bg-danger{% endif %} rounded-pill">
+                                    {{ station.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optimization Insights -->
+    <div class="col-lg-6">
+        <div class="table-card p-4 border-0" style="background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white;">
+            <h5 class="fw-bold mb-4">AI Operational Insights</h5>
+            <div class="mb-4">
+                <div class="d-flex gap-3 align-items-start mb-3">
+                    <div class="bg-white bg-opacity-20 p-2 rounded">
+                        <i class="bi bi-lightning-charge"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Pressure Drop Alert</h6>
+                        <p class="small mb-0 opacity-75">Minor pressure drop detected in Zone-4 industrial pipeline. Maintenance team notified.</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-3 align-items-start mb-3">
+                    <div class="bg-white bg-opacity-20 p-2 rounded">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-1">Demand Surge Forecast</h6>
+                        <p class="small mb-0 opacity-75">Expected 15% increase in domestic consumption over next 48 hours due to weather change.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-outline-light btn-sm w-100">View Full Operational Report</button>
+        </div>
+    </div>
+</div>
+
+<script>
+   
+</script>
+{% endblock %}

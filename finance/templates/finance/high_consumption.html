@@ -1,0 +1,130 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}High Consumption Approval | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">High Consumption Approval Queue</h3>
+        <p class="text-muted small mb-0">Reviewing unusual consumption patterns for 
+            {% for m_num, m_name in months %}{% if selected_month == m_num %}{{ m_name }}{% endif %}{% endfor %} 
+            {{ selected_year }}
+        </p>
+    </div>
+    <div class="d-flex gap-3 align-items-center">
+        <form method="GET" class="d-flex gap-2 align-items-center bg-white p-2 rounded shadow-sm border">
+            <select name="month" class="form-select form-select-sm border-0 bg-light" style="width: 130px;">
+                {% for m_num, m_name in months %}
+                <option value="{{ m_num }}" {% if selected_month == m_num %}selected{% endif %}>{{ m_name }}</option>
+                {% endfor %}
+            </select>
+            <select name="year" class="form-select form-select-sm border-0 bg-light" style="width: 100px;">
+                {% for yr in year_list %}
+                <option value="{{ yr }}" {% if selected_year == yr %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary px-3">Filter</button>
+        </form>
+        <div class="d-flex gap-2 no-print">
+            <a href="{% url 'export_report' %}?type=high_consumption" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-excel"></i>
+            </a>
+            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer"></i>
+            </button>
+        </div>
+        <div class="stat-card px-4 py-2 bg-danger text-white">
+            <small class="text-white-50">Flagged Cases</small>
+            <div class="h4 fw-bold mb-0">{{ total_flagged }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4">
+    <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+    <div>
+        <strong>Threshold Alert:</strong> Currently flagging all domestic consumption above <strong>{{ alert_threshold }} SCM</strong>. 
+        These cases may indicate technical leaks, meter tampering, or commercial use on domestic connections.
+    </div>
+</div>
+
+<div class="table-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Consumer No.</th>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Current Usage</th>
+                    <th>Avg. Usage</th>
+                    <th>Deviation</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in high_cases %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ case.consumer.consumer_number }}</td>
+                    <td>{{ case.consumer.name }}</td>
+                    <td class="small text-muted">{{ case.date|date:"d M Y" }}</td>
+                    <td class="fw-bold text-danger">{{ case.quantity }} SCM</td>
+                    <td class="text-muted">120 SCM</td>
+                    <td>
+                        <span class="text-danger"><i class="bi bi-arrow-up"></i> 315%</span>
+                    </td>
+                    <td class="text-center">
+                        <form method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="case_id" value="{{ case.id }}">
+                            <div class="btn-group btn-group-sm shadow-sm">
+                                <button type="submit" name="action" value="Approved" class="btn btn-success px-3">Approve Bill</button>
+                                <button type="submit" name="action" value="Investigate" class="btn btn-warning px-3">Investigate</button>
+                                <button type="submit" name="action" value="Rejected" class="btn btn-danger px-3">Hold</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5">
+                        <i class="bi bi-check-circle text-success fs-1 d-block mb-3"></i>
+                        <p class="text-muted">No high consumption cases detected in the current cycle.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="table-card p-4">
+            <h6 class="fw-bold mb-3">Investigation Map</h6>
+            <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px;">
+                <p class="text-muted"><i class="bi bi-map me-2"></i> Zone-wise Hotspot Map (Interactive)</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="table-card p-4">
+            <h6 class="fw-bold mb-3">Common Causes Found</h6>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>Technical Leakage</span>
+                    <span class="badge bg-secondary">45%</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>Meter Tampering</span>
+                    <span class="badge bg-secondary">30%</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span>Segment Misuse</span>
+                    <span class="badge bg-secondary">25%</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

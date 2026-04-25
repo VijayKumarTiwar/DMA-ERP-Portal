@@ -1,0 +1,161 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Gas Prices | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">{{ title|default:"Gas Price Management" }}</h3>
+        {% if selected_segment %}
+        <a href="{% url 'gas_prices' %}" class="text-primary small text-decoration-none"><i class="bi bi-arrow-left me-1"></i> Show All Segments</a>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        <div class="dropdown">
+            <button class="btn btn-dark btn-sm dropdown-toggle" type="button" id="makeButton" data-bs-toggle="dropdown">
+                <i class="bi bi-magic me-2"></i> MAKE
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px;">
+                <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#updatePriceModal"><i class="bi bi-tag me-2 text-primary"></i> Update Gas Price</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'master_data' %}"><i class="bi bi-people me-2 text-success"></i> Add Consumer</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'billing_view' %}"><i class="bi bi-receipt me-2 text-warning"></i> Generate Bills</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-muted small" href="#"><i class="bi bi-gear me-2"></i> Configure Quick Actions</a></li>
+            </ul>
+        </div>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#updatePriceModal">
+            <i class="bi bi-pencil-square me-2"></i> Update Price
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for price in prices %}
+    <div class="col-md-3">
+        <div class="stat-card p-4 text-center">
+            <div class="segment-icon mb-3">
+                {% if price.segment == 'DOMESTIC' %}
+                <i class="bi bi-house h1 text-primary"></i>
+                {% elif price.segment == 'COMMERCIAL' %}
+                <i class="bi bi-shop h1 text-success"></i>
+                {% elif price.segment == 'INDUSTRIAL' %}
+                <i class="bi bi-factory h1 text-warning"></i>
+                {% else %}
+                <i class="bi bi-fuel-pump h1 text-info"></i>
+                {% endif %}
+            </div>
+            <h5 class="fw-bold">{{ price.get_segment_display }}</h5>
+            <div class="display-5 fw-bold mb-2">₹{{ price.price_per_unit }}</div>
+            <p class="text-muted small mb-0">Effective: {{ price.effective_from }}</p>
+            <p class="text-muted x-small">Last updated: {{ price.updated_at|date:"d M, Y H:i" }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Price History / Detailed Table -->
+<div class="table-card mt-4 p-0">
+    <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Configuration Summary</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4">Segment</th>
+                    <th>Price (Per SCM/KG)</th>
+                    <th>Effective From</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for price in prices %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-light p-2 me-3">
+                                <i class="bi bi-tag text-primary"></i>
+                            </div>
+                            <span class="fw-bold">{{ price.get_segment_display }}</span>
+                        </div>
+                    </td>
+                    <td class="fw-bold text-primary">₹{{ price.price_per_unit }}</td>
+                    <td>{{ price.effective_from }}</td>
+                    <td><span class="badge bg-success-subtle text-success">Active</span></td>
+                    <td class="text-end pe-4">
+                        <button class="btn btn-outline-primary btn-sm" 
+                                onclick="openUpdateModal('{{ price.segment }}', '{{ price.price_per_unit }}', '{{ price.effective_from|date:'Y-m-d' }}')">
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Update Price Modal -->
+<div class="modal fade" id="updatePriceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Update Gas Price</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Segment</label>
+                        <select name="segment" id="modal_segment" class="form-select" required>
+                            <option value="DOMESTIC">Domestic</option>
+                            <option value="COMMERCIAL">Commercial</option>
+                            <option value="INDUSTRIAL">Industrial</option>
+                            <option value="CNG">CNG</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price (Per SCM/KG)</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" step="0.01" name="price" id="modal_price" class="form-control" placeholder="0.00" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Effective From</label>
+                        <input type="date" name="effective_from" id="modal_date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .x-small { font-size: 0.7rem; }
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+
+<script>
+function openUpdateModal(segment, price, date) {
+    document.getElementById('modal_segment').value = segment;
+    document.getElementById('modal_price').value = price;
+    document.getElementById('modal_date').value = date;
+    new bootstrap.Modal(document.getElementById('updatePriceModal')).show();
+}
+</script>
+{% endblock %}

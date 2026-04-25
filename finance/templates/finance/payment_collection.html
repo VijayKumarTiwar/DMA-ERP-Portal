@@ -1,0 +1,120 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Payment Collection | Utility ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Payment Collection</h3>
+        <p class="text-muted small mb-0">Reviewing collections for 
+            {% for m_num, m_name in months %}{% if selected_month == m_num %}{{ m_name }}{% endif %}{% endfor %} 
+            {{ selected_year }}
+        </p>
+    </div>
+    <div class="d-flex gap-3 align-items-center">
+        <form method="GET" class="d-flex gap-2 align-items-center bg-white p-2 rounded shadow-sm border">
+            <select name="month" class="form-select form-select-sm border-0 bg-light" style="width: 130px;">
+                {% for m_num, m_name in months %}
+                <option value="{{ m_num }}" {% if selected_month == m_num %}selected{% endif %}>{{ m_name }}</option>
+                {% endfor %}
+            </select>
+            <select name="year" class="form-select form-select-sm border-0 bg-light" style="width: 100px;">
+                {% for yr in year_list %}
+                <option value="{{ yr }}" {% if selected_year == yr %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-primary px-3">Filter</button>
+        </form>
+        <div class="d-flex gap-2 no-print">
+            <a href="{% url 'export_report' %}?type=payment_collection" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-excel"></i>
+            </a>
+            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer"></i>
+            </button>
+        </div>
+        <div class="stat-card px-4 py-2 bg-success text-white">
+            <small class="text-white-50">Today's Collection</small>
+            <div class="h4 fw-bold mb-0">₹{{ today_collection|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Payment Entry Form -->
+    <div class="col-lg-5">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4"><i class="bi bi-plus-circle me-2"></i> Record New Payment</h5>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Select Consumer</label>
+                    <select name="consumer" class="form-select" required>
+                        <option value="">-- Choose Consumer --</option>
+                        {% for con in consumers %}
+                        <option value="{{ con.id }}">{{ con.consumer_number }} - {{ con.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Payment Amount (₹)</label>
+                    <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Payment Method</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="method" value="Cash" id="cash" checked>
+                            <label class="form-check-label" for="cash">Cash</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="method" value="Online" id="online">
+                            <label class="form-check-label" for="online">Online/UPI</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="method" value="Cheque" id="cheque">
+                            <label class="form-check-label" for="cheque">Cheque</label>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Collect Payment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Collections -->
+    <div class="col-lg-7">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-4">Recent Collections</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Reference</th>
+                            <th>Description</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pay in recent_payments %}
+                        <tr>
+                            <td><small class="text-muted">{{ pay.date|date:"d M Y" }}</small></td>
+                            <td class="fw-bold text-success">REC-{{ pay.id }}</td>
+                            <td>{{ pay.description }}</td>
+                            <td class="text-end fw-bold">₹{{ pay.amount|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                No payments found for the selected period.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

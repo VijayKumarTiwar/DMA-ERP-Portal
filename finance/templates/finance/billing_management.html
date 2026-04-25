@@ -1,0 +1,211 @@
+{% extends 'finance/base.html' %}
+
+{% block title %}Billing Management | Kumar ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Unified Billing Management</h3>
+    <div class="d-flex gap-2">
+        <button class="btn btn-info btn-sm text-white" data-bs-toggle="modal" data-bs-target="#corpTypeModal">
+            <i class="bi bi-building me-2"></i> Corporate Type
+        </button>
+        <button class="btn btn-outline-success btn-sm" id="bulkBillingBtn">
+            <i class="bi bi-cpu me-2"></i> Process Bulk Billing
+        </button>
+        <button class="btn btn-primary btn-sm">
+            <i class="bi bi-play-fill me-2"></i> Start New Cycle
+        </button>
+    </div>
+</div>
+
+
+<div id="bulkProcessingOverlay" class="d-none" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; align-items: center; justify-content: center; color: white;">
+    <div class="text-center p-5 bg-dark rounded shadow-lg border border-secondary" style="width: 400px;">
+        <div class="spinner-border text-primary mb-4" role="status" style="width: 3rem; height: 3rem;"></div>
+        <h5 class="fw-bold mb-3">Processing Bulk Billing</h5>
+        <div class="progress mb-3" style="height: 10px;">
+            <div id="bulkProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%"></div>
+        </div>
+        <p id="bulkProgressText" class="small text-white-50">Initializing engine...</p>
+    </div>
+</div>
+
+<div class="table-card p-4">
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-pills mb-4" id="billingTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="domestic-tab" data-bs-toggle="pill" data-bs-target="#domestic" type="button" role="tab">
+                <i class="bi bi-house me-2"></i> Domestic
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="commercial-tab" data-bs-toggle="pill" data-bs-target="#commercial" type="button" role="tab">
+                <i class="bi bi-shop me-2"></i> Commercial
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="industrial-tab" data-bs-toggle="pill" data-bs-target="#industrial" type="button" role="tab">
+                <i class="bi bi-factory me-2"></i> Industrial
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tabs Content -->
+    <div class="tab-content" id="billingTabsContent">
+        <!-- Domestic Section -->
+        <div class="tab-pane fade show active" id="domestic" role="tabpanel">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <small class="text-muted d-block mb-1">Domestic Consumers</small>
+                        <h4 class="fw-bold mb-0">{{ dom_active }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="border rounded p-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">Cycle Progress: <strong>{{ latest_cycle.name }}</strong></small>
+                            <span class="fw-bold">{{ dom_progress|floatformat:1 }}%</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: {{ dom_progress }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% include 'finance/includes/billing_table.html' with segment='Domestic' %}
+        </div>
+
+        <!-- Commercial Section -->
+        <div class="tab-pane fade" id="commercial" role="tabpanel">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <small class="text-muted d-block mb-1">Commercial Consumers</small>
+                        <h4 class="fw-bold mb-0">{{ com_active }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light border-warning">
+                        <small class="text-muted d-block mb-1 text-warning">Pending GSA Approvals</small>
+                        <h4 class="fw-bold mb-0">{{ com_pending }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light border-success">
+                        <small class="text-muted d-block mb-1 text-success">Monthly Revenue (Est.)</small>
+                        <h4 class="fw-bold mb-0">₹8,42,000</h4>
+                    </div>
+                </div>
+            </div>
+            {% include 'finance/includes/billing_table.html' with segment='Commercial' %}
+        </div>
+
+        <!-- Industrial Section -->
+        <div class="tab-pane fade" id="industrial" role="tabpanel">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light">
+                        <small class="text-muted d-block mb-1">Industrial Consumers</small>
+                        <h4 class="fw-bold mb-0">{{ ind_active }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light border-danger">
+                        <small class="text-muted d-block mb-1 text-danger">Unpaid Overdue Bills</small>
+                        <h4 class="fw-bold mb-0">{{ ind_pending }}</h4>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="border rounded p-3 bg-light border-primary">
+                        <small class="text-muted d-block mb-1 text-primary">Load Management</small>
+                        <h4 class="fw-bold mb-0">Optimal</h4>
+                    </div>
+                </div>
+            </div>
+            {% include 'finance/includes/billing_table.html' with segment='Industrial' %}
+        </div>
+</div>
+
+<script>
+    document.getElementById('bulkBillingBtn').addEventListener('click', function(e) {
+        e.preventDefault();
+        const overlay = document.getElementById('bulkProcessingOverlay');
+        const bar = document.getElementById('bulkProgressBar');
+        const text = document.getElementById('bulkProgressText');
+        
+        overlay.classList.remove('d-none');
+        overlay.style.display = 'flex'; // Ensure it shows
+        
+        let progress = 0;
+        const steps = [
+            "Syncing meter readings...",
+            "Validating consumption patterns...",
+            "Calculating slab-wise taxes...",
+            "Generating digital invoices...",
+            "Sending notifications to consumers...",
+            "Finalizing accounting entries..."
+        ];
+        
+        const interval = setInterval(() => {
+            progress += 2;
+            bar.style.width = progress + '%';
+            
+            if (progress % 15 === 0) {
+                text.innerText = steps[Math.floor(progress / 18)] || "Finalizing data...";
+            }
+            
+            if (progress >= 100) {
+                clearInterval(interval);
+                text.innerText = "Billing process completed successfully!";
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    location.reload();
+                }, 1000);
+            }
+        }, 50);
+    });
+</script>
+
+<!-- Corporate Type Modal -->
+<div class="modal fade" id="corpTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Select Corporate Type</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-muted small mb-3">Filter billing cycles or process specific corporate types.</p>
+                <div class="list-group">
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Private Limited (PVT_LTD) <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Public Limited (PUB_LTD) <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Limited Liability Partnership (LLP) <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Partnership <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Sole Proprietorship <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Government Corporation <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                    <button class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        Non-Profit Organization (NGO) <i class="bi bi-chevron-right text-muted small"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
